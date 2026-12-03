@@ -7,7 +7,7 @@ from django.core.validators import RegexValidator, URLValidator
 
 
 validate_office_number = RegexValidator(
-    r"\A[0-9]{1,2}\Z", "Use one or two ASCII digits for the office number."
+    r"\A[0-9]{1,3}\Z", "Use one to three ASCII digits for the office number."
 )
 validate_office_website = URLValidator(schemes=["http", "https"])
 

@@ -293,7 +293,7 @@ class OfficeValidationTests(ErrorEnvelopeAssertionsMixin, APITestCase):
 
     def test_valid_payload_is_created(self):
         payload = {
-            "number": "51",
+            "number": "051",
             "owner": "Valid Owner LLC",
             "tower": "A",
             "phone": "+375 29 123-45-67",
@@ -313,10 +313,33 @@ class OfficeValidationTests(ErrorEnvelopeAssertionsMixin, APITestCase):
         self.assertEqual((office.tower, office.number, office.owner), ("B", "01", "ООО «Brand» — A, 2."))
         self.assertEqual((office.phone, office.website), ("", ""))
 
+    def test_valid_office_number_lengths(self):
+        for number in ("7", "01", "123", "007", "000"):
+            with self.subTest(number=number):
+                office = Office(
+                    tower="A",
+                    number=number,
+                    owner="Test Owner",
+                )
+                office.full_clean()
+                office.save()
+                office.refresh_from_db()
+                self.assertEqual(office.number, number)
+
+    def test_database_rejects_invalid_office_numbers(self):
+        for number in ("", "1234", "12A", "０１", "-1", "1 2", "1\n"):
+            with self.subTest(number=number):
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    Office.objects.create(
+                        tower="A",
+                        number=number,
+                        owner="Test Owner",
+                    )
+
     def test_post_rejects_invalid_field_values(self):
         cases = {
             "tower": (None, "", "C", "А", " A"),
-            "number": (None, "", "123", "０１", "1a", "1 ", " 1", 1),
+            "number": (None, "", "1234", "０１", "1a", "12A", "1 ", " 1", "1 2", "-1", "1\n", 1),
             "owner": (None, "   ", "Name\n", "A\tB", "A\u2028B", "a" * 101),
             "phone": (
                 "+123456789", "+375 (21) 123-45-67", "+375 (29) 123-45",
@@ -336,14 +359,14 @@ class OfficeValidationTests(ErrorEnvelopeAssertionsMixin, APITestCase):
     def test_put_requires_tower_and_normalizes_supplied_values(self):
         office = Office.objects.create(tower="A", number="1", owner="Owner")
         url = f"{self.url}{office.pk}/"
-        payload = {"number": "02", "owner": " Updated ", "phone": "+375171234567"}
+        payload = {"number": "002", "owner": " Updated ", "phone": "+375171234567"}
         response = self.client.put(url, payload, format="json")
         self.assert_error_envelope(response, status.HTTP_400_BAD_REQUEST, "validation_error")
         self.assertIn("tower", response.data["error"]["details"])
         response = self.client.put(url, {**payload, "tower": "b", "website": "http://example.com"}, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         office.refresh_from_db()
-        self.assertEqual((office.tower, office.number, office.owner), ("B", "02", "Updated"))
+        self.assertEqual((office.tower, office.number, office.owner), ("B", "002", "Updated"))
         self.assertEqual(office.phone, "+375 (17) 123-45-67")
         self.assertEqual(office.website, "http://example.com")
 

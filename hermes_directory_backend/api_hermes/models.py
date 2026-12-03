@@ -10,7 +10,7 @@ from .office_validation import (
 
 class Office(models.Model):
     tower = models.CharField(max_length=1, choices=[("A", "A"), ("B", "B")])
-    number = models.CharField(max_length=2, validators=[validate_office_number])
+    number = models.CharField(max_length=3, validators=[validate_office_number])
     owner = models.CharField(max_length=100)
     phone = models.CharField(max_length=20, blank=True, default="")
     website = models.CharField(
@@ -25,6 +25,13 @@ class Office(models.Model):
             models.CheckConstraint(
                 condition=models.Q(tower__in=("A", "B")),
                 name="office_tower_a_or_b",
+            ),
+            models.CheckConstraint(
+                condition=(
+                        models.Q(number__regex=r"^[0-9]{1,3}$")
+                        & ~models.Q(number__regex=r"[^0-9]")
+                ),
+                name="office_number_ascii_1_to_3",
             ),
         ]
 

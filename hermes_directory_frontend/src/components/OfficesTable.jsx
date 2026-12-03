@@ -101,7 +101,7 @@ export default function OfficesTable() {
   }
 
   function handleNumberChange(e) {
-    const digits = e.target.value.replace(/[^0-9]/g, "").slice(0, 2);
+    const digits = e.target.value.replace(/[^0-9]/g, "").slice(0, 3);
     setForm((prev) => ({ ...prev, number: digits }));
     setFormErrors((prev) => ({ ...prev, number: "" }));
   }

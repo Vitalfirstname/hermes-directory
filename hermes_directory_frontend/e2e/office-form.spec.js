@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const office = {
   id: 7,
   tower: "B",
-  number: "09",
+  number: "009",
   owner: "Тестовая организация",
   phone: "+375 (17) 123-45-67",
   website: "https://example.org",
@@ -46,8 +46,8 @@ test("create requires tower, cabinet, and owner and sends normalized values", as
   await page.getByLabel("Башня").selectOption("A");
   const number = page.getByLabel("Кабинет");
   await expect(number).toHaveAttribute("inputmode", "numeric");
-  await number.pressSequentially("x019");
-  await expect(number).toHaveValue("01");
+  await number.pressSequentially("x0198");
+  await expect(number).toHaveValue("019");
   const owner = page.getByLabel("Организация");
   await paste(owner, "ООО\nExample");
   await expect(owner).toHaveValue("");
@@ -81,14 +81,14 @@ test("create requires tower, cabinet, and owner and sends normalized values", as
   const posted = page.waitForRequest((request) => request.url().endsWith("/api/offices/") && request.method() === "POST");
   await add.click();
   expect((await posted).postDataJSON()).toEqual({
-    tower: "A", number: "01", owner: "ООО «Example», Inc.",
+    tower: "A", number: "019", owner: "ООО «Example», Inc.",
     phone: "+375 (44) 123-45-67", website: "https://example.org",
   });
 });
 
 test("edit preserves the cabinet and can clear an existing phone", async ({ page }) => {
   await page.getByRole("button", { name: "EDIT", exact: true }).click();
-  await expect(page.getByLabel("Кабинет")).toHaveValue("09");
+  await expect(page.getByLabel("Кабинет")).toHaveValue("009");
   await expect(page.getByLabel("Код телефона")).toHaveValue("17");
   await expect(page.getByLabel("Абонентский номер")).toHaveValue("123-45-67");
   await page.getByRole("button", { name: "Очистить телефон" }).click();

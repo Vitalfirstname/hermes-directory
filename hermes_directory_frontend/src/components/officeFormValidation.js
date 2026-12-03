@@ -51,7 +51,7 @@ export function validateOfficeForm(form) {
   const website = normalizeWebsite(form.website);
   const errors = {};
   if (tower !== "A" && tower !== "B") errors.tower = "Выберите башню A или B.";
-  if (!/^[0-9]{1,2}$/.test(number)) errors.number = "Введите одну или две цифры.";
+  if (!/^[0-9]{1,3}$/.test(number)) errors.number = "Введите от одной до трёх цифр.";
   if (!owner || OWNER_CONTROLS.test(form.owner)) {
     errors.owner = "Введите название до 100 символов без управляющих символов и переносов строк.";
   } else if (Array.from(owner).length > 100) {
